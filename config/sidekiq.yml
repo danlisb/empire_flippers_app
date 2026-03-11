@@ -1,0 +1,13 @@
+:concurrency: 5
+:queues:
+  - default
+  - mailers
+
+:scheduler:
+  :dynamic: false
+  :schedule:
+    daily_listings_sync:
+      cron: "0 6 * * *"
+      class: DailyListingsSyncJob
+      queue: default
+      description: "Fetch EF listings and sync HubSpot deals daily"
