@@ -81,10 +81,7 @@ RSpec.describe HubspotSyncService do
       end
 
       before do
-        allow(search_api).to receive(:do_search) do
-          puts "DO_SEARCH CALLED, returning existing_deal_result with #{existing_deal_result.results.size} results"
-          existing_deal_result
-        end
+        allow(search_api).to receive(:do_search).and_return(existing_deal_result)
       end
 
       it "does not create another deal in HubSpot" do

@@ -49,7 +49,6 @@ class HubspotSyncService
     results = @search_api.do_search(public_object_search_request: filter)
     results.results.first&.id
   rescue StandardError => e
-    puts "FIND_EXISTING_DEAL ERROR: #{e.class}: #{e.message}"
     nil
   end
 
