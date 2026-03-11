@@ -35,7 +35,7 @@ DailyListingsSyncJob
 ### 1. Clone and install
 
 ```bash
-git clone <repo-url> && cd empire_flippers_app
+git clone https://github.com/danlisb/empire_flippers_app.git && cd empire_flippers_app
 bundle install
 ```
 
