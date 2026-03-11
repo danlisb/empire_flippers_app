@@ -19,6 +19,9 @@ gem "faraday-retry", "~> 2.2"
 # HubSpot API
 gem "hubspot-api-client", "~> 19.0"
 
+# Google Sheets API
+gem "google-apis-sheets_v4"
+
 group :development, :test do
   gem "rspec-rails", "~> 6.0"
   gem "factory_bot_rails"
@@ -29,4 +32,5 @@ end
 group :test do
   gem "webmock"
   gem "vcr"
+  gem "database_cleaner-active_record"
 end

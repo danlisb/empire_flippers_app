@@ -3,12 +3,14 @@ require "rails_helper"
 RSpec.describe DailyListingsSyncJob, type: :job do
   subject(:job) { described_class.new }
 
-  let(:sync_service)    { instance_double(SyncListingsService,   call: { created: 2, updated: 0, failed: 0 }) }
-  let(:hubspot_service) { instance_double(HubspotSyncService,    call: { created: 2, skipped: 0, failed: 0 }) }
+  let(:sync_service)    { instance_double(SyncListingsService,    call: { created: 2, updated: 0, failed: 0 }) }
+  let(:hubspot_service) { instance_double(HubspotSyncService,     call: { created: 2, skipped: 0, failed: 0 }) }
+  let(:sheets_service)  { instance_double(GoogleSheetsSyncService, call: "fake-sheet-id") }
 
   before do
-    allow(SyncListingsService).to  receive(:new).and_return(sync_service)
-    allow(HubspotSyncService).to   receive(:new).and_return(hubspot_service)
+    allow(SyncListingsService).to    receive(:new).and_return(sync_service)
+    allow(HubspotSyncService).to     receive(:new).and_return(hubspot_service)
+    allow(GoogleSheetsSyncService).to receive(:new).and_return(sheets_service)
   end
 
   describe "#perform" do
