@@ -1,6 +1,3 @@
-require "hubspot/codegen/crm/deals/models/simple_public_object_input_for_create"
-require "hubspot/codegen/crm/deals/models/public_object_search_request"
-
 class HubspotSyncService
   DEAL_STAGE_DEFAULT = "appointmentscheduled"
 
@@ -43,7 +40,7 @@ class HubspotSyncService
 
   def find_existing_deal(listing_number)
     filter = Hubspot::Crm::Deals::PublicObjectSearchRequest.new(
-      filters_groups: [
+      filter_groups: [
         { filters: [{ property_name: "dealname", operator: "EQ", value: deal_name(listing_number) }] }
       ],
       limit: 1,
@@ -51,7 +48,8 @@ class HubspotSyncService
     )
     results = @search_api.do_search(public_object_search_request: filter)
     results.results.first&.id
-  rescue StandardError
+  rescue StandardError => e
+    puts "FIND_EXISTING_DEAL ERROR: #{e.class}: #{e.message}"
     nil
   end
 

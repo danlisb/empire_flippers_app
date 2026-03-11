@@ -3,21 +3,28 @@ require "rails_helper"
 RSpec.describe HubspotSyncService do
   subject(:service) { described_class.new }
 
-  let(:deals_api)  { instance_double(Hubspot::Crm::Deals::BasicApi) }
-  let(:search_api) { instance_double(Hubspot::Crm::Deals::SearchApi) }
+  let(:deals_api)  { double("deals_api") }
+  let(:search_api) { double("search_api") }
 
   let(:fake_deal) do
-    instance_double(Hubspot::Crm::Deals::SimplePublicObject, id: "hs-deal-123")
+    double("fake_deal", id: "hs-deal-123")
   end
 
   let(:empty_search_result) do
-    instance_double(Hubspot::Crm::Deals::CollectionResponseWithTotalSimplePublicObjectForwardPaging,
-                    results: [])
+    double("empty_search_result", results: [])
   end
 
   before do
-    allow(Hubspot::Crm::Deals::BasicApi).to receive(:new).and_return(deals_api)
-    allow(Hubspot::Crm::Deals::SearchApi).to receive(:new).and_return(search_api)
+    fake_client = double("hubspot_client")
+    fake_crm    = double("crm")
+    fake_deals  = double("deals")
+
+    allow(Hubspot::Client).to receive(:new).and_return(fake_client)
+    allow(fake_client).to receive(:crm).and_return(fake_crm)
+    allow(fake_crm).to receive(:deals).and_return(fake_deals)
+    allow(fake_deals).to receive(:basic_api).and_return(deals_api)
+    allow(fake_deals).to receive(:search_api).and_return(search_api)
+
     allow(search_api).to receive(:do_search).and_return(empty_search_result)
     allow(deals_api).to receive(:create).and_return(fake_deal)
 
@@ -29,7 +36,7 @@ RSpec.describe HubspotSyncService do
       let!(:listing) { create(:listing, listing_status: "For Sale", hubspot_deal_id: nil) }
 
       it "creates a HubSpot deal" do
-        expect(deals_api).to receive(:create)
+        expect(deals_api).to receive(:create).and_return(fake_deal)
         service.call
       end
 
@@ -69,14 +76,16 @@ RSpec.describe HubspotSyncService do
       let!(:listing) { create(:listing, listing_status: "For Sale", hubspot_deal_id: nil) }
 
       let(:existing_deal_result) do
-        existing = instance_double(Hubspot::Crm::Deals::SimplePublicObject, id: "existing-hs-id")
-        instance_double(
-          Hubspot::Crm::Deals::CollectionResponseWithTotalSimplePublicObjectForwardPaging,
-          results: [existing]
-        )
+        existing = double("existing_deal", id: "existing-hs-id")
+        double("search_result", results: [existing])
       end
 
-      before { allow(search_api).to receive(:do_search).and_return(existing_deal_result) }
+      before do
+        allow(search_api).to receive(:do_search) do
+          puts "DO_SEARCH CALLED, returning existing_deal_result with #{existing_deal_result.results.size} results"
+          existing_deal_result
+        end
+      end
 
       it "does not create another deal in HubSpot" do
         expect(deals_api).not_to receive(:create)
@@ -97,7 +106,7 @@ RSpec.describe HubspotSyncService do
     context "when HubSpot API raises an error" do
       let!(:listing) { create(:listing, listing_status: "For Sale", hubspot_deal_id: nil) }
 
-      before { allow(deals_api).to receive(:create).and_raise(Hubspot::ApiError.new(code: 500)) }
+      before { allow(deals_api).to receive(:create).and_raise(StandardError.new("HubSpot error")) }
 
       it "increments failed and does not raise" do
         result = service.call

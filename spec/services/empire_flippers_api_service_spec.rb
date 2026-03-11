@@ -30,15 +30,21 @@ RSpec.describe EmpireFlippersApiService do
       before do
         stub_request(:get, "#{ApiFixtures::EF_BASE_URL}/listings/list")
           .with(query: hash_including("listing_status" => "For Sale", "page" => "1"))
-          .to_return(status: 200, body: { "listings" => page1_listings }.to_json,
-                     headers: { "Content-Type" => "application/json" })
+          .to_return(
+            status: 200,
+            body: { "data" => { "listings" => page1_listings, "pages" => 2, "count" => 101 } }.to_json,
+            headers: { "Content-Type" => "application/json" }
+          )
 
         stub_request(:get, "#{ApiFixtures::EF_BASE_URL}/listings/list")
           .with(query: hash_including("listing_status" => "For Sale", "page" => "2"))
-          .to_return(status: 200, body: { "listings" => page2_listings }.to_json,
-                     headers: { "Content-Type" => "application/json" })
+          .to_return(
+            status: 200,
+            body: { "data" => { "listings" => page2_listings, "pages" => 2, "count" => 101 } }.to_json,
+            headers: { "Content-Type" => "application/json" }
+          )
 
-        allow(service).to receive(:sleep) # skip rate-limit delay in tests
+        allow(service).to receive(:sleep)
       end
 
       it "fetches all pages and returns combined results" do
@@ -50,6 +56,7 @@ RSpec.describe EmpireFlippersApiService do
     context "when the API returns an error" do
       before do
         stub_request(:get, "#{ApiFixtures::EF_BASE_URL}/listings/list")
+          .with(query: hash_including("listing_status" => "For Sale"))
           .to_return(status: 500, body: "Internal Server Error")
       end
 
@@ -61,6 +68,7 @@ RSpec.describe EmpireFlippersApiService do
     context "when the API returns malformed JSON" do
       before do
         stub_request(:get, "#{ApiFixtures::EF_BASE_URL}/listings/list")
+          .with(query: hash_including("listing_status" => "For Sale"))
           .to_return(status: 200, body: "NOT JSON", headers: { "Content-Type" => "application/json" })
       end
 
