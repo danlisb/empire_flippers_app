@@ -1,4 +1,4 @@
-# Empire Flippers Coding Challenge
+# Empire Flippers API Integration 
 
 A Ruby on Rails application that syncs listings from the Empire Flippers public marketplace API to a PostgreSQL database and creates corresponding deals in HubSpot CRM.
 
